@@ -56,10 +56,8 @@ container_cve_scan:
   needs:
     - job: build_and_push_ecr
   allow_failure: true
-  variables:
-    TRIVY_VERSION: "0.76.2"
   cache:
-    key: "trivy-db-v2-0.76.2"
+    key: "trivy-db-v2"
     policy: pull-push
     paths:
       - .trivy-cache/
@@ -92,14 +90,20 @@ container_cve_scan:
     TRIVY_CACHE_DIR="${CI_PROJECT_DIR}/.trivy-cache"
     mkdir -p "${TRIVY_CACHE_DIR}"
 
+    # 每次工作拉取最新版，雙平台掃描共用同一個本機映像。
+    TRIVY_IMAGE="public.ecr.aws/aquasecurity/trivy:latest"
+    docker pull "${TRIVY_IMAGE}"
+    TRIVY_IMAGE_ID="$(docker image inspect --format '{{.Id}}' "${TRIVY_IMAGE}")"
+    docker run --rm --pull=never "${TRIVY_IMAGE_ID}" --version
+
     scan_image() {
       platform="$1"
       echo "掃描平台：${platform}"
       aws ecr get-login-password --region "${ECR_REGION}" | \
-        docker run --rm -i \
+        docker run --rm -i --pull=never \
           --user "$(id -u):$(id -g)" \
           --volume "${TRIVY_CACHE_DIR}:/tmp/trivy-cache" \
-          public.ecr.aws/aquasecurity/trivy:${TRIVY_VERSION} \
+          "${TRIVY_IMAGE_ID}" \
           image \
           --cache-dir /tmp/trivy-cache \
           --quiet \
@@ -114,10 +118,5 @@ container_cve_scan:
           --platform "${platform}" \
           "${IMAGE_REF}"
     }
-    show_trivy_version() {
-     docker run --rm public.ecr.aws/aquasecurity/trivy:${TRIVY_VERSION} --version
-    }
-
-    show_trivy_version
     scan_image linux/amd64
     scan_image linux/arm64

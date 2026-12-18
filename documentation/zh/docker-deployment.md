@@ -39,14 +39,18 @@ sha256:ce8726a1007685adb18860b83b4bbb179553cc1771a0d0bbc5b52e98d433c3da
 
 ## 啟動容器
 
-### 自行建置時的 OpenSSL 安全版本
+### 自行建置時的安全修補版本
 
-Dockerfile 的 runtime 套件限制要求 `openssl`、`libssl3` 與 `libcrypto3` 至少為
-`3.5.9-r1`。修改 Dockerfile 不會更新既有映像或正在執行的容器；需使用
+Dockerfile 的執行階段使用 Alpine 3.25.1。套件限制要求 `openssl`、`libssl3` 與 `libcrypto3` 至少為
+`3.5.9-r2`，`linux/amd64` 的 BusyBox 至少為 `1.38.0-r10`。
+目前 Alpine 3.25 的 `linux/arm64` 套件庫只提供 `1.38.0-r9`，
+因此該平台仍有 `CVE-2026-38753`、`CVE-2025-60876`、`CVE-2026-124747` 與
+`CVE-2026-38755`。上游提供 `1.38.0-r13` 或更新版本後，應同步提高最低版本並重建。
+Go builder 使用 `1.27.5`，`golang.org/x/net` 使用 `v0.64.0`。既有映像與容器需以新映像替換。使用
 `docker buildx build --pull` 重新建置，並對 `linux/amd64`、`linux/arm64`
 分別確認套件版本及使用最新漏洞資料庫掃描，再依發布流程部署新映像。
 
-此版本限制用於修正本次已知 OpenSSL 漏洞，不代表映像沒有其他漏洞。
+以新映像的掃描結果確認 OpenSSL、BusyBox、Go 標準函式庫與 `golang.org/x/net` 的修補狀態。
 回滾至舊映像前應重新評估其掃描結果。
 
 ### 使用公開映像
