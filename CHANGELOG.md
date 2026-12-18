@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added `make govulncheck` to check Go code and dependencies for known vulnerabilities.
+
+### Changed
+
+- GitLab pulls the latest official Trivy image for each scan job and uses the same scanner image for both `linux/amd64` and `linux/arm64`.
+
+### Fixed
+
+- Escaped plain text in Telegram HTML alerts so labels and annotations containing HTML characters render as text.
+
+### Security
+
+- Updated the runtime base to Alpine 3.25.1 and raised the minimum version of OpenSSL, `libssl3`, and `libcrypto3` to `3.5.9-r2`, covering `CVE-2026-95692` and `CVE-2026-124709`.
+- Updated Go to `1.27.5` and `golang.org/x/net` to `v0.64.0` to address `CVE-2026-97044`.
+- Updated the `linux/amd64` BusyBox packages. The scanned image used `1.38.0-r13`, which addresses `CVE-2026-124747`, `CVE-2026-38753`, `CVE-2026-38755`, and `CVE-2025-60876`. The scanned `linux/arm64` image still contains `1.38.0-r9` and remains affected pending an upstream package update.
+
 ## [v2.0.10] - 2026-10-22
 
 ### Security

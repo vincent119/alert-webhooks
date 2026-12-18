@@ -5,6 +5,26 @@
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，
 版本號遵循 [語意化版本](https://semver.org/lang/zh-TW/spec/v2.0.0.html)。
 
+## [未發布]
+
+### 新增
+
+- 新增 `make govulncheck`，可檢查 Go 程式與相依套件的已知漏洞。
+
+### 變更
+
+- GitLab 每次掃描工作都會拉取最新的官方 Trivy 映像，並用同一個掃描器映像檢查 `linux/amd64` 與 `linux/arm64`。
+
+### 修正
+
+- 修正 Telegram HTML 通知的純文字跳脫，讓包含 HTML 特殊字元的標籤與註解能以文字呈現。
+
+### 安全性
+
+- 將執行階段基底更新至 Alpine 3.25.1，並將 OpenSSL、`libssl3` 與 `libcrypto3` 的最低版本提高至 `3.5.9-r2`，涵蓋 `CVE-2026-95692` 與 `CVE-2026-124709`。
+- 將 Go 更新至 `1.27.5`、`golang.org/x/net` 更新至 `v0.64.0`，修正 `CVE-2026-97044`。
+- 更新 `linux/amd64` 的 BusyBox 套件。已掃描的映像使用 `1.38.0-r13`，涵蓋 `CVE-2026-124747`、`CVE-2026-38753`、`CVE-2026-38755` 與 `CVE-2025-60876`。已掃描的 `linux/arm64` 映像仍使用 `1.38.0-r9`，上述漏洞待上游套件更新後修補。
+
 ## [v2.0.10] - 2026-10-22
 
 ### 安全性
