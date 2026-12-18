@@ -1,5 +1,5 @@
-ARG ALPINE_VERSION=3.24.2
-ARG GOLANG_VERSION=1.27.4
+ARG ALPINE_VERSION=3.25.1
+ARG GOLANG_VERSION=1.27.5
 ARG GOLANG_ALPINE_VERSION=3.24
 
 # -----------------------------------------------------------------------------
@@ -51,14 +51,21 @@ FROM alpine:${ALPINE_VERSION} AS runtime
 ARG timezone=UTC
 ENV TZ=${timezone}
 
-# Install runtime dependencies
-RUN apk add --no-cache \
+ARG TARGETARCH
+
+# Alpine v3.25 的 arm64 套件庫尚未提供 BusyBox 1.38.0-r10。
+RUN busybox_min=1.38.0-r10 \
+    && if [ "${TARGETARCH}" = "arm64" ]; then busybox_min=1.38.0-r9; fi \
+    && apk add --no-cache \
+    "busybox>=${busybox_min}" \
+    "busybox-binsh>=${busybox_min}" \
+    "ssl_client>=${busybox_min}" \
     "musl>=1.2.6-r3" \
     "musl-utils>=1.2.6-r3" \
     "zlib>=1.4-r0" \
-    "openssl>=3.5.9-r1" \
-    "libssl3>=3.5.9-r1" \
-    "libcrypto3>=3.5.9-r1" \
+    "openssl>=3.5.9-r2" \
+    "libssl3>=3.5.9-r2" \
+    "libcrypto3>=3.5.9-r2" \
     ca-certificates \
     tzdata \
     && update-ca-certificates
